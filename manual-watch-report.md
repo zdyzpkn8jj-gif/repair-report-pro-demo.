@@ -2,7 +2,8 @@
 
 Automated discovery is provisional. Review models, correct OEM, document number, revision, and applicability before publishing. Keep historical manuals discoverable even after a link fails.
 
-- Masoneilan / Baker Hughes: candidate documentation link (not validated): https://dam.bakerhughes.com/asset/24d23a95-cb84-4165-a09a-bcfb76185166/Masoneilan-4700-P-E-and-4800-P-E-Positioner-Manual-Dutch.pdf
-- Masoneilan / Baker Hughes: candidate documentation link (not validated): https://dam.bakerhughes.com/asset/4f0ead77-eff6-4f66-92df-4014ce033753/Masoneilan-4700-P-E-and-4800-P-E-Positioner-Manual-English.pdf
-- Masoneilan / Baker Hughes: candidate documentation link (not validated): https://dam.bakerhughes.com/asset/775c2eda-d5cc-46d0-afe4-15d9e4d22c19/Consolidated-Spring-Inspective-Service-brochure-Chinese.pdf
-- Neles / Valmet: candidate documentation link (not validated): https://www.valmet.com/insights/blogs/flow-control/2026/reliable-valve-automation-for-pharmaceutical-and-bioprocess-manufacturing/
+- Masoneilan / Baker Hughes: candidate documentation link (not validated): https://dam.bakerhughes.com/asset/61f27ee8-2e9b-4da4-887f-f82e5fe892b8/Masoneilan-control-valves-for-life-sciences-brochure-English.pdf
+- Masoneilan / Baker Hughes: candidate documentation link (not validated): https://dam.bakerhughes.com/asset/775c2eda-d5cc-46d0-afe4-15d9e4d22c19/Consolidated-Spring-Inspection-Service-brochure-Chinese.pdf
+- Masoneilan / Baker Hughes: candidate documentation link (not validated): https://dam.bakerhughes.com/asset/7c60fe4c-d241-47e0-8d18-0912cb799f95/Masoneilan-SVI3-Positioner-Manual-Polish.pdf
+- Masoneilan / Baker Hughes: candidate documentation link (not validated): https://dam.bakerhughes.com/asset/85063d6e-d124-45a5-88be-9a6d1eb1b3f1/Masoneilan-SRGX-Fast-acting-actuator-control-system-brochure-Japanese.pdf
+- Masoneilan / Baker Hughes: candidate documentation link (not validated): https://dam.bakerhughes.com/asset/c10ddac3-99ee-4a5f-a312-58222d495afd/Masoneilan-SRGX-Fast-acting-actuator-control-system-brochure-English.pdf
