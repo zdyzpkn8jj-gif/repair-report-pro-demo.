@@ -13,16 +13,16 @@
     "status": "ok",
     "http": 200,
     "links": [
-      "https://dam.bakerhughes.com/asset/0a6f4da8-1f44-4d77-86fa-4f7ed7b6e40c/Consolidated-3500-6-Series-EBV-manual-English.pdf",
       "https://dam.bakerhughes.com/asset/24d23a95-cb84-4165-a09a-bcfb76185166/Masoneilan-4700-P-E-and-4800-P-E-Positioner-Manual-Dutch.pdf",
+      "https://dam.bakerhughes.com/asset/360cf6b3-54e5-44fe-b20e-d2cdf6aeab68/Masoneilan-18X00-78X00-LincolnLog-Tech-Spec-English.pdf",
+      "https://dam.bakerhughes.com/asset/4dd74437-a8ab-43c3-8430-4942b53a5d35/Masoneilan-35002-Camflex-Large-Size-Fact-Sheet-English.pdf",
       "https://dam.bakerhughes.com/asset/4f0ead77-eff6-4f66-92df-4014ce033753/Masoneilan-4700-P-E-and-4800-P-E-Positioner-Manual-English.pdf",
-      "https://dam.bakerhughes.com/asset/5801eda2-8412-42e0-9eba-bdb30d9f0658/Masoneilan-7700P-Positioner-Manual-Polish.pdf",
       "https://dam.bakerhughes.com/asset/61f27ee8-2e9b-4da4-887f-f82e5fe892b8/Masoneilan-control-valves-for-life-sciences-brochure-English.pdf",
       "https://dam.bakerhughes.com/asset/775c2eda-d5cc-46d0-afe4-15d9e4d22c19/Consolidated-Spring-Inspection-Service-brochure-Chinese.pdf",
       "https://dam.bakerhughes.com/asset/7c60fe4c-d241-47e0-8d18-0912cb799f95/Masoneilan-SVI3-Positioner-Manual-Polish.pdf",
-      "https://dam.bakerhughes.com/asset/82e06cc0-68ba-4ef4-88fd-72fe2152a56d/Consolidated-1900-1900-Dual-Media-DM-SRV-Manual-Hungarian.pdf",
       "https://dam.bakerhughes.com/asset/85063d6e-d124-45a5-88be-9a6d1eb1b3f1/Masoneilan-SRGX-Fast-acting-actuator-control-system-brochure-Japanese.pdf",
-      "https://dam.bakerhughes.com/asset/c10ddac3-99ee-4a5f-a312-58222d495afd/Masoneilan-SRGX-Fast-acting-actuator-control-system-brochure-English.pdf"
+      "https://dam.bakerhughes.com/asset/c10ddac3-99ee-4a5f-a312-58222d495afd/Masoneilan-SRGX-Fast-acting-actuator-control-system-brochure-English.pdf",
+      "https://dam.bakerhughes.com/asset/e877e40e-dc91-4193-b6d1-8a06320ef237/Masoneilan-496-Declaration-of-Conformity-to-ATEX-and-EMC-Directives-Conde-Multi-language.pdf"
     ],
     "url": "https://valves.bakerhughes.com/resource-center"
   },
@@ -41,7 +41,6 @@
       "https://www.valmet.com/industries/bio/",
       "https://www.valmet.com/insights/articles/biofuels-and-biomaterials/",
       "https://www.valmet.com/insights/blogs/flow-control/2026/reliable-valve-automation-for-pharmaceutical-and-bioprocess-manufacturing/",
-      "https://www.valmet.com/insights/blogs/flow-control/2026/smooth-project-execution-with-support-from-one-valve-automation-partner/",
       "https://www.valmet.com/pulp/wood-handling/biomass-drying/",
       "https://www.valmet.com/service/maintenance-development-and-outsourcing/"
     ],
