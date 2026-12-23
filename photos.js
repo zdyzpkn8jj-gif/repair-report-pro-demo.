@@ -2,8 +2,8 @@
    Photo metadata belongs to each work order; no cloud uploads are configured. */
 const PHOTO_CATEGORIES=[
  ['datatag','Data tags / equipment nameplates'],
- ['assembly','As-found assembly'],
- ['damage','As-found damage'],
+ ['assembly','Assembly overview'],
+ ['damage','Visible damage'],
  ['body','Valve body / pressure boundary'],
  ['seat','Seat / landing surfaces'],
  ['gasket','Gasket / bonnet sealing surfaces'],
@@ -11,7 +11,8 @@ const PHOTO_CATEGORIES=[
  ['hardware','Studs / nuts / bolting'],
  ['trim','Trim / plug / disc'],
  ['actuator','Actuator / positioner'],
- ['after','As-left / completed assembly'],
+ ['after','Completed assembly'],
+ ['shipping','Shipping / protective condition'],
  ['other','Other inspection photograph']
 ];
 let photoDbPromise=null,photoUrls=[];
@@ -51,20 +52,60 @@ async function deletePhotoBlob(id){
 }
 function categoryName(id){return PHOTO_CATEGORIES.find(c=>c[0]===id)?.[1]||'Other'}
 function photosFor(j){return Array.isArray(j.photos)?j.photos:[]}
+const PHOTO_STAGES=['As found','As left','As shipped'];
+function photoStageChoices(stage,allowLegacy=false){
+ const values=allowLegacy&&stage&&!PHOTO_STAGES.includes(stage)?[...PHOTO_STAGES,stage]:PHOTO_STAGES;
+ return (allowLegacy&&!stage?'<option value="" selected>Not documented</option>':'')+values.map(s=>'<option value="'+esc(s)+'"'+(s===stage?' selected':'')+'>'+esc(s)+'</option>').join('');
+}
+function photoCategoryChoices(category){
+ const values=PHOTO_CATEGORIES.some(([id])=>id===category)||!category?PHOTO_CATEGORIES:[...PHOTO_CATEGORIES,[category,'Earlier category: '+category]];
+ return values.map(([id,label])=>'<option value="'+esc(id)+'"'+(id===category?' selected':'')+'>'+esc(label)+'</option>').join('');
+}
+function photoIncluded(p){return p.includeInReport!==false&&PHOTO_STAGES.includes(p.stage)}
+function photoCard(p){
+ const isIncluded=photoIncluded(p),legacy=!PHOTO_STAGES.includes(p.stage);
+ return '<div class="photo-card" data-photo-card="'+esc(p.id)+'"><div class="photo-image"><img data-photo-id="'+esc(p.id)+'" alt="'+esc(categoryName(p.category))+'" loading="lazy"><span class="photo-fallback">Loading photo…</span></div>'+
+ '<small>'+esc(p.taken||'')+'</small><div class="grid"><label class="field">Stage<select aria-label="Photo stage" onchange="updatePhotoMeta(\''+esc(p.id)+'\',\'stage\',this.value)">'+photoStageChoices(p.stage,true)+'</select></label><label class="field">Category<select aria-label="Photo category" onchange="updatePhotoMeta(\''+esc(p.id)+'\',\'category\',this.value)">'+photoCategoryChoices(p.category)+'</select></label></div>'+
+ '<label class="field">Description<textarea rows="2" oninput="updatePhotoCaption(\''+esc(p.id)+'\',this.value)">'+esc(p.caption||'')+'</textarea></label>'+
+ '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" '+(isIncluded?'checked ':'')+(legacy?'disabled ':'')+'onchange="updatePhotoMeta(\''+esc(p.id)+'\',\'includeInReport\',this.checked)">Include in customer report</label>'+
+ (legacy?'<p class="sub">Assign a current reporting stage to include this earlier image.</p>':'')+
+ '<div class="photo-actions"><button type="button" class="btn secondary" onclick="downloadJobPhoto(\''+esc(p.id)+'\')">Save image</button><button type="button" class="btn ghost" onclick="removeJobPhoto(\''+esc(p.id)+'\')">Remove</button></div></div>';
+}
 function photoSection(j){
  const photos=photosFor(j);
- return '<section class="panel photo-panel" style="margin-top:16px"><h3>Inspection photographs <span class="badge">'+photos.length+' saved</span></h3>'+
- '<p class="sub">Capture as-found assembly, visible damage, seats, gasket surfaces, packing bore, studs and nuts. Each photo belongs to this work order. Photos stay on this device for this demo; no cloud sync or image backup is configured.</p>'+
- '<div class="grid photo-controls"><label class="field">Photo category<select id="photoCategory">'+PHOTO_CATEGORIES.map(c=>'<option value="'+c[0]+'">'+c[1]+'</option>').join('')+'</select></label>'+
- '<label class="field">Inspection stage<select id="photoStage"><option value="As found">As found</option><option value="Disassembly / inspection">Disassembly / inspection</option><option value="During repair">During repair</option><option value="As left">As left</option></select></label></div>'+
- '<label class="field">Photo description (optional)<input id="photoCaption" placeholder="E.g., corrosion on outlet-side body wall"></label>'+
- '<div class="photo-capture"><label class="field photo-upload">Take photo<input type="file" accept="image/*" capture="environment" onchange="addJobPhotos(this)" aria-label="Take inspection photograph"></label><label class="field photo-upload">Choose photos<input type="file" id="photoInput" accept="image/*" multiple onchange="addJobPhotos(this)" aria-label="Select inspection photographs"></label></div>'+
- '<p class="sub" id="photoFeedback" role="status">Select multiple photos or take a picture using your phone camera. Photos will be reduced in size for local storage.</p>'+
- '<div class="photo-grid">'+photos.map(p=>'<div class="photo-card"><div class="photo-image"><img data-photo-id="'+esc(p.id)+'" alt="'+esc(categoryName(p.category))+'" loading="lazy"><span class="photo-fallback">Loading photo…</span></div>'+
- '<strong>'+esc(categoryName(p.category))+'</strong><small>'+esc(p.stage||'As found')+' · '+esc(p.taken||'')+'</small>'+
- '<label class="field">Description<textarea rows="2" oninput="updatePhotoCaption(\''+esc(p.id)+'\',this.value)">'+esc(p.caption||'')+'</textarea></label>'+
- '<div class="photo-actions"><button type="button" class="btn secondary" onclick="downloadJobPhoto(\''+esc(p.id)+'\')">Save image</button><button type="button" class="btn ghost" onclick="removeJobPhoto(\''+esc(p.id)+'\')">Remove</button></div></div>').join('')+'</div>'+
- '</section>';
+ return '<section class="panel photo-panel" style="margin-top:16px"><h3>Photographic evidence <span class="badge" id="photo-count">'+photos.length+' saved · '+photos.filter(photoIncluded).length+' in report</span></h3>'+
+ '<p class="sub">Capture as-found assembly, damage, trim, body and seating surfaces, packing box, bolting, as-left condition and as-shipped condition. Photos stay on this device for this demo; no cloud sync or image backup is configured.</p>'+
+ '<div class="grid photo-controls"><label class="field">Photo category<select id="photoCategory">'+photoCategoryChoices('datatag')+'</select></label>'+
+ '<label class="field">Inspection stage<select id="photoStage">'+photoStageChoices('As found')+'</select></label></div>'+
+ '<label class="field">Photo description (optional)<input id="photoCaption" placeholder="Description applied to selected images"></label>'+
+ '<div class="photo-capture"><label class="field photo-upload">Take photo<input type="file" accept="image/*" capture="environment" onchange="addJobPhotos(this)" aria-label="Take inspection photograph"></label><label class="field photo-upload">Bulk upload photos<input type="file" id="photoInput" accept="image/*" multiple onchange="addJobPhotos(this)" aria-label="Select inspection photographs"></label></div>'+
+ '<p class="sub" id="photoFeedback" role="status">Select several photos at once, then adjust each photo’s category, stage, caption and report inclusion. Images are reduced in size for local storage.</p>'+
+ (photos.length?'<div class="grid photo-controls"><label class="field">Filter stage<select id="photoFilter" onchange="filterJobPhotos()"><option value="">All stages</option>'+photoStageChoices('')+'<option value="legacy">Earlier inspection / repair</option><option value="excluded">Excluded from report</option></select></label><label class="field">Search photos<input type="search" id="photoSearch" oninput="filterJobPhotos()" placeholder="Caption, category or filename"></label></div>':'')+
+ '<div class="photo-grid">'+photos.map(photoCard).join('')+'</div><p class="sub" id="photoNoMatches" hidden>No photos match the current filter.</p></section>';
+}
+function updatePhotoCount(){const photos=photosFor(job()),label=document.getElementById('photo-count');if(label)label.textContent=photos.length+' saved · '+photos.filter(photoIncluded).length+' in report'}
+function filterJobPhotos(){
+ const filter=document.getElementById('photoFilter')?.value||'',term=String(document.getElementById('photoSearch')?.value||'').trim().toLowerCase();let shown=0;
+ for(const p of photosFor(job())){
+  const el=document.querySelector('[data-photo-card="'+p.id+'"]');if(!el)continue;
+  const stageMatch=!filter||(filter==='excluded'?!photoIncluded(p):filter==='legacy'?!PHOTO_STAGES.includes(p.stage):filter===p.stage);
+  const queryMatch=[p.caption,categoryName(p.category),p.filename,p.stage].filter(Boolean).join(' ').toLowerCase().includes(term);
+  el.hidden=!(stageMatch&&queryMatch);if(!el.hidden)shown++;
+ }
+ const empty=document.getElementById('photoNoMatches');if(empty)empty.hidden=shown>0||photosFor(job()).length===0;
+}
+function updatePhotoMeta(id,key,value){
+ const j=job(),p=photosFor(j).find(x=>x.id===id);if(!p)return;
+ if(key==='stage'&&!PHOTO_STAGES.includes(value)&&value!==p.stage)return;
+ if(key==='category'&&!PHOTO_CATEGORIES.some(([k])=>k===value)&&value!==p.category)return;
+ if(key==='includeInReport'&&typeof value!=='boolean')return;
+ if(!['stage','category','includeInReport'].includes(key)||p[key]===value)return;
+ if(!persistVisibleFields())return;
+ const prevStage=p.stage;p[key]=value;
+ if(key==='stage'&&!PHOTO_STAGES.includes(prevStage)&&PHOTO_STAGES.includes(value)&&p.includeInReport===undefined)p.includeInReport=false;
+ if(j.review==='Approved')j.review='Pending';save();
+ if(key==='stage'){const card=document.querySelector('[data-photo-card="'+p.id+'"]');if(card){const box=card.querySelector('input[type="checkbox"]');if(box){box.disabled=!PHOTO_STAGES.includes(p.stage);box.checked=photoIncluded(p)}const msg=card.querySelector('p.sub');if(msg&&PHOTO_STAGES.includes(p.stage))msg.hidden=true;}}
+ updatePhotoCount();filterJobPhotos();
 }
 function photoReport(j){
  const photos=photosFor(j);
@@ -100,7 +141,7 @@ async function addJobPhotos(input){
    const blob=await normalizePhoto(file);
    await storePhotoBlob(id,blob);
    j.photos=j.photos||[];
-   j.photos.push({id,category,stage,caption,taken:new Date().toLocaleString(),filename:file.name,bytes:blob.size});
+   j.photos.push({id,category,stage,caption,includeInReport:true,taken:new Date().toLocaleString(),filename:file.name,bytes:blob.size});
    count++;
   }catch(err){errors.push(file.name+': '+err.message)}
  }
