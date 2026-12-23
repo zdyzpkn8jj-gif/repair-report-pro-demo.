@@ -1,5 +1,5 @@
 /* Repair Report Pro offline shell: caches the app, not external systems or user data. */
-const CACHE = 'rrp-shell-v22-process-medium-20261223';
+const CACHE = 'rrp-shell-v23-body-identification-20261223';
 const SHELL = ['./', './index.html', './photos.js', './manuals.js', './progress.js', './manifest.webmanifest'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
