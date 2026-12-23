@@ -34,6 +34,8 @@ function makerFrom(textValue){
  return '';
 }
 function knownMaker(j,type){
+ const brand=type==='Valve'?(j.manufacturer||j.bodyBrand):type==='Actuator'?j.actuatorBrand:j.positionerBrand;
+ if(brand&&!['N/A','NA','UNKNOWN','OTHER','NOT APPLICABLE','NOT DOCUMENTED'].includes(String(brand).trim().toUpperCase()))return makerFrom(brand);
  const values=type==='Valve'?[j.model,j.device]:type==='Actuator'?[j.actuatorModel,j.actuator]:[j.positionerModel,j.originalPositioner];
  for(const v of values){const maker=makerFrom(v);if(maker)return maker}
  return '';
@@ -60,7 +62,7 @@ function manualQuickCard(m){
 }
 function technicianManuals(){
  const j=job(),matches=manualMatches(j);
- const key=['model','actuatorModel','positionerModel','serial','actuatorSerial','positionerSerial','sizeRating'].map(k=>String(j[k]||'')).join('|');
+ const key=['manufacturer','bodyBrand','actuatorBrand','positionerBrand','model','actuatorModel','positionerModel','serial','actuatorSerial','positionerSerial','sizeRating'].map(k=>String(j[k]||'')).join('|');
  const verified=j.manualVerification?.key===key&&j.manualVerification?.confirmed===true;
  return panel('<div class="manual-workspace"><h2>OEM Valve Manual Finder</h2>'+
  '<p class="sub">Find official documentation for Emerson/Fisher, Masoneilan, Neles and IMI CCI equipment. Uses recorded model information from intake; model matches are provisional until the technician verifies data tags, manufacturer, size, trim, configuration and manual revision.</p>'+
@@ -70,7 +72,7 @@ function technicianManuals(){
  '<label class="manual-verify"><input type="checkbox" '+(verified?'checked':'')+' onchange="setManualVerified(this.checked)"><span>I checked equipment identification against the physical data tags or approved records. This does not confirm the manual revision or its suitability.</span></label>'+
  '<h3>Suggested official manufacturer references</h3>'+
  (matches.length?'<p class="sub">'+matches.length+' reference(s) matched the recorded manufacturer and model. Verify the exact manual before following any procedure.</p><div class="manual-grid">'+matches.map(manualQuickCard).join('')+'</div>':
- '<p class="note">No verified-manufacturer model match from the curated reference list. Enter the manufacturer with the model in Advisor intake (for example “Masoneilan 21000”, “Neles L6”, or “CCI VLB”), then return here; or browse the official manufacturer sites below.</p>')+
+ '<p class="note">No verified-manufacturer model match from the curated reference list. Confirm the manufacturer and model in Advisor intake (for example Masoneilan + 21000, Neles + L6, or CCI + VLB), then return here; or browse the official manufacturer sites below.</p>')+
  '<h3>Official manufacturer document libraries</h3>'+
  '<p class="sub">Browse each manufacturer’s manuals and technical documents. CCI public pages may provide brochures rather than the specific service manual; request the correct IOM and revision from IMI CCI when required.</p>'+
  '<div class="manual-grid">'+OEM_PORTALS.map(p=>'<div class="manual-card"><strong>'+esc(p.manufacturer)+'</strong><small>'+esc(p.label)+'</small><a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">Browse official documents ↗</a></div>').join('')+'</div>'+
@@ -78,6 +80,6 @@ function technicianManuals(){
 }
 function setManualVerified(v){
  if(!persistVisibleFields())return;
- const j=job(),key=['model','actuatorModel','positionerModel','serial','actuatorSerial','positionerSerial','sizeRating'].map(k=>String(j[k]||'')).join('|');
+ const j=job(),key=['manufacturer','bodyBrand','actuatorBrand','positionerBrand','model','actuatorModel','positionerModel','serial','actuatorSerial','positionerSerial','sizeRating'].map(k=>String(j[k]||'')).join('|');
  j.manualVerification={confirmed:!!v,key,at:new Date().toISOString()};save();render();
 }
